@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 
 [[package]]
@@ -271,11 +271,11 @@ wheels = [
 
 [[package]]
 name = "fromscratch-pebble"
-version = "0.3.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3c/47/252c7ac1f6fc612be7b801a946674a15af8a6a5e54c7a30e597d735a66fc/fromscratch_pebble-0.3.0.tar.gz", hash = "sha256:544cb23ecfe239933407415fe9059ec78c69a24e6a8da7d430e977867934a362", size = 408595, upload-time = "2026-10-26T11:45:07.526Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6b/8f/9fb26286dfd67607f706ff0a984f2354acb2b977d380aafa20830e29d722/fromscratch_pebble-0.4.1.tar.gz", hash = "sha256:d653200bce570b2c0a11fb37490a85d800316cda38b1acb4a98f55eea664524a", size = 411433, upload-time = "2026-11-04T23:31:46.234Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b3/56/159c6250b4c28fe7fa22fea254b2635c83a8d64099ec87d042ed59c85c37/fromscratch_pebble-0.3.0-py3-none-any.whl", hash = "sha256:d7725f2b538dbe0bceee5204ea2dcc9576de98a4c4c32da4e489adf6c04d93c1", size = 110491, upload-time = "2026-10-26T11:45:06.175Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/43/54d25560ee50d0765a3676c8174a6b6ebaf9924020a31aa845594ed43a39/fromscratch_pebble-0.4.1-py3-none-any.whl", hash = "sha256:2703d4072bb15d83d562b1e6791aa9810d652b98319478b6004535ccef3fe37c", size = 111123, upload-time = "2026-11-04T23:31:44.527Z" },
 ]
 
 [[package]]
@@ -285,6 +285,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/03/36/cf098b7c6ddf17f23da15836e65544f59e1c0098f7c8da2b45d1b82a9416/fromscratch_pycoldb-0.4.0.tar.gz", hash = "sha256:e2d36b6388e3449d22f0fb72d297d660ee34c0d96362edf19819caa79d8c840d", size = 95212, upload-time = "2026-10-26T11:51:59.242Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/89/2f/d1b8ab57318bbef2345e96ae94327ee5f9694593b529c4255934bca572b2/fromscratch_pycoldb-0.4.0-py3-none-any.whl", hash = "sha256:5238d244292af320f93f05f0f0f7ebc4d37610b37b2c2f891cdbfe47021c317f", size = 26468, upload-time = "2026-10-26T11:51:57.87Z" },
+]
+
+[[package]]
+name = "fromscratch-pycpu"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fromscratch-pebble" },
+    { name = "fromscratch-pynet" },
+    { name = "fromscratch-pyweb" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/37/85/2b290455518ebbd22fb7c88b83a578493ff50882aeaed81207af1c4c2784/fromscratch_pycpu-0.1.0.tar.gz", hash = "sha256:6cf9f6fb9316e6cf128f27285e3d14cd437c28e341035f9d0f7010df84a03376", size = 626004, upload-time = "2026-11-29T22:42:05.41Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/20/f028ee8eccee5277e863c64a9821df42c65054ecc47961a9902cdc8048a2/fromscratch_pycpu-0.1.0-py3-none-any.whl", hash = "sha256:105fc388ecede2cde1022a7d06c903280e3112b41c7e27c917fb69cd4cd7b401", size = 148914, upload-time = "2026-11-29T22:42:04.119Z" },
 ]
 
 [[package]]
@@ -413,6 +427,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fromscratch-pebble" },
     { name = "fromscratch-pycoldb" },
+    { name = "fromscratch-pycpu" },
     { name = "fromscratch-pycrypt" },
     { name = "fromscratch-pydb" },
     { name = "fromscratch-pydocdb" },
@@ -451,8 +466,9 @@ requires-dist = [
     { name = "commitizen", marker = "extra == 'dev'", specifier = ">=4.4.0" },
     { name = "flask", marker = "extra == 'dev'", specifier = ">=3.0" },
     { name = "flask", marker = "extra == 'web'", specifier = ">=3.0" },
-    { name = "fromscratch-pebble", specifier = ">=0.3.0" },
+    { name = "fromscratch-pebble", specifier = ">=0.4.1" },
     { name = "fromscratch-pycoldb", specifier = ">=0.4.0" },
+    { name = "fromscratch-pycpu", specifier = ">=0.1.0" },
     { name = "fromscratch-pycrypt", specifier = ">=0.2.0" },
     { name = "fromscratch-pydb", specifier = ">=0.5.0" },
     { name = "fromscratch-pydocdb", specifier = ">=0.3.0" },

@@ -2,7 +2,7 @@
 
 The full stack, from scratch.
 
-PyStack connects **SEVENTEEN** educational projects into one integrated
+PyStack connects **EIGHTEEN** educational projects into one integrated
 platform. Think of it like a school:
 
 | Project | Role | School Analogy |
@@ -23,6 +23,7 @@ platform. Think of it like a school:
 | **PyVecDB** | Vector database | The "find similar" recommendation board |
 | **PyColDB** | Column-family store | The flexible report cards |
 | **PyLLM** | Language model | The imagination — the brain that dreams up new text |
+| **PyCPU** | A computer built from NAND gates | The clockwork robot in the science lab — every cog on show |
 | **PyStack** | Integration layer | The hallways connecting everything |
 
 PyStack is the hallways. Without hallways, you can't get from the
@@ -32,7 +33,7 @@ and send messages -- all in one program.
 
 ## What Can You Do?
 
-PyStack adds **14 Pebble modules** so your programs can use every
+PyStack adds **15 Pebble modules** so your programs can use every
 project. Just `import` the one you need.
 
 ### Database -- `import "db"`
@@ -254,11 +255,59 @@ let a = value * (25 + 14)
 print(step())
 ```
 
+### Computer from NAND gates -- `import "cpu"`
+
+A NAND gate is the tiniest switch there is: it answers "no" only when both of
+its inputs say "yes". [PyCPU](https://robcox2910.github.io/pycpu/) stacks
+thousands of them, like LEGO bricks, into adders, memory and a whole
+processor. Handing it a Pebble program is like handing a recipe to a cook who
+only reads number codes: PyCPU translates the recipe into those codes, and the
+gate-built computer carries them out one instruction at a time.
+
+```
+import "cpu"
+
+let program = "let a = 6\nlet b = 7\nprint(a * b)"
+print(cpu_run(program))
+print(cpu_steps(program))
+
+print(cpu_run("print(1)\nlet x = 0\nprint(10 // x)"))
+print(cpu_run("print([1, 2])"))
+```
+
+prints:
+
+```
+42
+
+393
+1
+Division by zero at line 3
+error: lists are not supported on PyCPU yet at line 1, column 7
+```
+
+`cpu_run` gives back what the program printed (here `42` and its newline, so
+`print` adds a blank line). `cpu_steps` counts the instructions the computer
+carried out. If the program goes wrong, you get what it printed so far and a
+sentence saying what happened; if it uses something PyCPU can't do yet, like a
+list, you get an `error:` message instead.
+
+To watch the gates themselves, type `cockpit` in `pystack os`. It opens PyCPU's
+Cockpit in the background and tells you where to look:
+
+```
+pystack-os> cockpit
+The Cockpit is open at http://127.0.0.1:8765
+```
+
+Building the full-size computer takes a few seconds. The Cockpit closes when
+PyStack stops.
+
 ## All Commands
 
 | Command | What It Does |
 |---------|-------------|
-| `pystack pebble <file.pbl>` | Run a Pebble program with all 14 modules available |
+| `pystack pebble <file.pbl>` | Run a Pebble program with all 15 modules available |
 | `pystack sql` | Interactive SQL REPL |
 | `pystack os` | PyOS shell with Pebble, SQL, and plugin commands |
 | `pystack web` | Browser-based UI at http://localhost:8080 |
@@ -302,11 +351,12 @@ When you run `pystack os`, these commands are available at the
 | `vec <insert\|search\|cosine> ...` | Vector database operations | PyVecDB |
 | `col <set\|get> <family> <row> <col> [value]` | Column-family operations | PyColDB |
 | `dream <prompt>` | Dream up new Pokemon names | PyLLM |
+| `cockpit` | Open PyCPU's Cockpit in the background and print its address | PyCPU |
 
 ## Quick Start
 
 ```bash
-# Install dependencies (released versions of all 17 sibling projects)
+# Install dependencies (released versions of all 18 sibling projects)
 uv sync --all-extras
 
 # Run an example program
@@ -400,6 +450,7 @@ include:
 | PyDBPlugin | (none) | `dbcrash` |
 | PySchedulerPlugin | (none) | `sched`, `schedagents`, `schedalerts`, `schedweb` |
 | LLMPlugin | `llm` | `dream` |
+| CPUPlugin | `cpu` | `cockpit` |
 
 The `db` module comes from the Pebble-DB adapter instead of a plugin,
 because it needs this environment's database.

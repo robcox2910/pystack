@@ -154,9 +154,60 @@ The first two come from the core adapters. The rest come from plugins.
 | `schedagents` | Hand PyScheduler jobs to two helper agents on other desks: one job is pinned to `build-01`, one asks for a helper tagged `gpu`, and the output says who ran each | PySchedulerPlugin |
 | `schedalerts` | Make a PyScheduler job fail and follow its alert: stored first, routed to a log notifier, delivered once | PySchedulerPlugin |
 | `schedweb [--seconds N]` | Open PyScheduler's web UI over a dozen demo jobs and three days of runs (log in as admin / demo); stops on Ctrl-C or after N seconds | PySchedulerPlugin |
+| `cockpit` | Open PyCPU's Cockpit, a web page for watching a NAND-gate computer work, in the background and print its address; it closes when PyStack stops | CPUPlugin |
 
 Plus all the standard PyOS commands like `ls`, `cat`, `mkdir`, `help`,
 and more.
+
+## Run Pebble on a Computer Made of NAND Gates
+
+A NAND gate is the tiniest switch there is: it answers "no" only when both of
+its inputs say "yes". [PyCPU](https://robcox2910.github.io/pycpu/) stacks
+thousands of them, like LEGO bricks, into adders, memory and a whole
+processor. Handing it a Pebble program is like handing a recipe to a cook who
+only reads number codes: PyCPU translates the recipe into those codes, and the
+gate-built computer carries them out one instruction at a time.
+
+| Function | What It Gives Back |
+|----------|--------------------|
+| `cpu_run(source)` | What the program printed; if it went wrong, what it printed so far and a sentence saying what happened |
+| `cpu_steps(source)` | How many instructions the computer carried out |
+
+```
+import "cpu"
+
+let program = "let a = 6\nlet b = 7\nprint(a * b)"
+print(cpu_run(program))
+print(cpu_steps(program))
+
+print(cpu_run("print(1)\nlet x = 0\nprint(10 // x)"))
+print(cpu_run("print([1, 2])"))
+```
+
+prints:
+
+```
+42
+
+393
+1
+Division by zero at line 3
+error: lists are not supported on PyCPU yet at line 1, column 7
+```
+
+The blank line is there because `cpu_run` hands back `42` with its own
+newline, and `print` adds another. Lists are something PyCPU can't run yet, so
+that program comes back as an `error:` message.
+
+To watch the gates themselves, type `cockpit` in `pystack os`:
+
+```
+pystack-os> cockpit
+The Cockpit is open at http://127.0.0.1:8765
+```
+
+Open the address in your browser. Building the full-size computer takes a few
+seconds, and the Cockpit closes when PyStack stops.
 
 ## How It Works
 
@@ -198,6 +249,7 @@ core three (PyOS, Pebble, PyDB):
 | MQPlugin | `import "mq"` | `mq-put`, `mq-get`, `mqnet` | PyMQ |
 | PyDBPlugin | (none) | `dbcrash` | PyDB |
 | PySchedulerPlugin | (none) | `sched`, `schedagents`, `schedalerts`, `schedweb` | PyScheduler |
+| CPUPlugin | `import "cpu"` | `cockpit` | PyCPU |
 
 The `db` module is handled separately by the Pebble-DB adapter because
 it needs a live database instance.
@@ -219,7 +271,7 @@ without modifying its code.
 pip install fromscratch-pystack
 ```
 
-That pulls in all 17 other projects too. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pystack).
+That pulls in all 18 other projects too. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pystack).
 
 ## Develop from source
 
@@ -228,7 +280,7 @@ That pulls in all 17 other projects too. To read the code or run the tests, clon
 git clone https://github.com/robcox2910/pystack.git
 cd pystack
 
-# Install all dependencies (all 18 projects wired together)
+# Install all dependencies (all 19 projects wired together)
 uv sync --all-extras
 
 # Run an example

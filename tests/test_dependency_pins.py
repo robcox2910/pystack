@@ -36,6 +36,7 @@ SIBLINGS = frozenset(
         "pycoldb",
         "pyllm",
         "pyscheduler",
+        "pycpu",
     )
 )
 

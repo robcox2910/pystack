@@ -25,6 +25,7 @@ from pystack.adapters.os_pebble import (
 from pystack.adapters.pebble_db import make_db_module
 from pystack.plugins.base import Plugin
 from pystack.plugins.coldb_plugin import ColDBPlugin
+from pystack.plugins.cpu_plugin import CPUPlugin
 from pystack.plugins.crypto_plugin import CryptoPlugin
 from pystack.plugins.docdb_plugin import DocDBPlugin
 from pystack.plugins.git_plugin import GitPlugin
@@ -103,7 +104,7 @@ class PyStackEnvironment:
         """Register all built-in integration plugins with the registry.
 
         Add the crypto, web, git, net, search, mq, kv, docdb, graphdb,
-        tsdb, vecdb, coldb, llm, and sched plugins so the registry can wire their
+        tsdb, vecdb, coldb, llm, sched, and cpu plugins so the registry can wire their
         Pebble modules, shell commands, and boot hooks during activation.
         """
         plugins: list[Plugin] = [
@@ -122,6 +123,7 @@ class PyStackEnvironment:
             VecDBPlugin(),
             ColDBPlugin(),
             LLMPlugin(),
+            CPUPlugin(),
         ]
         for plugin in plugins:
             self._plugin_registry.register(plugin)

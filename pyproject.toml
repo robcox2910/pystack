@@ -20,7 +20,7 @@ classifiers = [
 keywords = ["education", "full-stack", "operating-system", "compiler", "database"]
 dependencies = [
     "fromscratch-pyos>=0.3.0",
-    "fromscratch-pebble>=0.3.0",
+    "fromscratch-pebble>=0.4.1",
     "fromscratch-pydb>=0.5.0",
     "fromscratch-pyweb>=0.4.0",
     "fromscratch-pygit>=0.3.0",
@@ -36,6 +36,7 @@ dependencies = [
     "fromscratch-pycoldb>=0.4.0",
     "fromscratch-pyllm>=0.5.0",
     "fromscratch-pyscheduler>=0.5.0",
+    "fromscratch-pycpu>=0.1.0",
 ]
 
 [project.urls]
