@@ -289,16 +289,16 @@ wheels = [
 
 [[package]]
 name = "fromscratch-pycpu"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fromscratch-pebble" },
     { name = "fromscratch-pynet" },
     { name = "fromscratch-pyweb" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/37/85/2b290455518ebbd22fb7c88b83a578493ff50882aeaed81207af1c4c2784/fromscratch_pycpu-0.1.0.tar.gz", hash = "sha256:6cf9f6fb9316e6cf128f27285e3d14cd437c28e341035f9d0f7010df84a03376", size = 626004, upload-time = "2026-11-29T22:42:05.41Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/dc/80de2a57bad694706921f36a7a443b74f28e9df39242b6f217acad10ca90/fromscratch_pycpu-0.1.1.tar.gz", hash = "sha256:9d0c234a4b661466314f76c506a6d4c8770456dc191d10ac8187f10eb6490ebf", size = 633574, upload-time = "2026-11-29T23:53:37.096Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/43/20/f028ee8eccee5277e863c64a9821df42c65054ecc47961a9902cdc8048a2/fromscratch_pycpu-0.1.0-py3-none-any.whl", hash = "sha256:105fc388ecede2cde1022a7d06c903280e3112b41c7e27c917fb69cd4cd7b401", size = 148914, upload-time = "2026-11-29T22:42:04.119Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/d0/c578d8b5c3f887624756c6f25e02f8d2da96523c7c696962897093d6c33c/fromscratch_pycpu-0.1.1-py3-none-any.whl", hash = "sha256:1d1b03a8ca5f5c5cd53867b679d7af089fc8f47f61dac4c4d04da1cdeacd8845", size = 150066, upload-time = "2026-11-29T23:53:35.554Z" },
 ]
 
 [[package]]
@@ -468,7 +468,7 @@ requires-dist = [
     { name = "flask", marker = "extra == 'web'", specifier = ">=3.0" },
     { name = "fromscratch-pebble", specifier = ">=0.4.1" },
     { name = "fromscratch-pycoldb", specifier = ">=0.4.0" },
-    { name = "fromscratch-pycpu", specifier = ">=0.1.0" },
+    { name = "fromscratch-pycpu", specifier = ">=0.1.1" },
     { name = "fromscratch-pycrypt", specifier = ">=0.2.0" },
     { name = "fromscratch-pydb", specifier = ">=0.5.0" },
     { name = "fromscratch-pydocdb", specifier = ">=0.3.0" },
