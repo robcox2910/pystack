@@ -36,7 +36,7 @@ dependencies = [
     "fromscratch-pycoldb>=0.4.0",
     "fromscratch-pyllm>=0.5.0",
     "fromscratch-pyscheduler>=0.5.0",
-    "fromscratch-pycpu>=0.1.0",
+    "fromscratch-pycpu>=0.1.1",
 ]
 
 [project.urls]
