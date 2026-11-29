@@ -6,6 +6,7 @@ for watching the gates work.
 """
 
 import socket
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -13,9 +14,11 @@ from pathlib import Path
 
 import pytest
 from pycpu.__main__ import ADDRESS_BITS, PORT
+from pynet.loop import Event
 
 from pystack.environment import PyStackEnvironment
-from pystack.plugins.cpu_plugin import CPUPlugin
+from pystack.plugins import cpu_plugin
+from pystack.plugins.cpu_plugin import START_TIMEOUT_SECONDS, CPUPlugin
 from pystack.plugins.registry import PluginRegistry
 
 SMALL_ADDRESS_BITS = 6  # 64 words of memory: quick to build, as PyCPU's own tests do
@@ -23,6 +26,9 @@ SMALL_MAX_STEPS = 1000
 DEFAULT_MAX_STEPS = 1_000_000
 OK = 200
 REQUEST_SECONDS = 5.0
+TINY_TIMEOUT = 0.2
+QUICK_SECONDS = 5.0
+STALLED_ERROR = "error: the Cockpit did not start in time"
 ADDRESS_PREFIX = "http://127.0.0.1:"
 STILL_RUNNING = f"The program was still running after {SMALL_MAX_STEPS} steps"
 
@@ -200,4 +206,30 @@ class TestCockpit:
             plugin.port = busy.getsockname()[1]
             assert _cockpit(plugin).startswith("error: ")
         plugin.port = 0
+        assert _cockpit(plugin).startswith("The Cockpit is open at")
+
+    def test_start_timeout_default_is_generous(self) -> None:
+        """The default wait comfortably covers building the full-size computer."""
+        assert CPUPlugin().start_timeout == START_TIMEOUT_SECONDS
+
+    def test_a_cockpit_that_never_starts_gives_up(
+        self,
+        registry: tuple[PluginRegistry, CPUPlugin],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """A hung start gives a friendly error fast, shuts down, and a retry works."""
+        reg, plugin = registry
+
+        async def hang(*_args: object) -> None:
+            """Never finish, like a Cockpit that is stuck."""
+            await Event().wait()
+
+        with monkeypatch.context() as patch:
+            patch.setattr(cpu_plugin, "open_cockpit", hang)
+            plugin.start_timeout = TINY_TIMEOUT
+            started = time.monotonic()
+            assert _cockpit(plugin) == STALLED_ERROR
+            assert time.monotonic() - started < QUICK_SECONDS
+            assert reg.shutdown_all() == []
+        plugin.start_timeout = START_TIMEOUT_SECONDS
         assert _cockpit(plugin).startswith("The Cockpit is open at")

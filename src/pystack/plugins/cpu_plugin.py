@@ -28,12 +28,15 @@ from pebble import Value as PebbleValue
 from pycpu.__main__ import ADDRESS_BITS, HOST, PORT, START_EXAMPLE, open_cockpit
 from pycpu.translator.program import PebbleRun, run_pebble
 from pycpu.translator.subset import PebbleCPUError
-from pynet.loop import Event, EventLoop, get_running_loop, run
+from pynet.loop import Cancelled, Event, EventLoop, Task, current_task, get_running_loop, run
 
 from pystack.plugins.base import Plugin, PluginInfo, ShellCommand, pebble_method
 
 MAX_STEPS = 1_000_000  # run_pebble's own limit
 JOIN_SECONDS = 10.0
+# PyCPU's full 4K-word computer takes about 4 s to build; 60 s leaves plenty of
+# room for a slow machine, yet still frees the shell if the start is truly stuck.
+START_TIMEOUT_SECONDS = 60.0
 
 
 def _run(source: str, max_steps: int) -> PebbleRun | str:
@@ -54,6 +57,7 @@ class CPUPlugin(Plugin):
             little assembly demo.
         max_steps: The most instructions ``cpu_run`` and ``cpu_steps`` carry out.
         port: The port the Cockpit listens on (0 picks a free one).
+        start_timeout: Seconds the ``cockpit`` command waits for the Cockpit to start.
 
     """
 
@@ -63,6 +67,10 @@ class CPUPlugin(Plugin):
         self.start_example: str | None = START_EXAMPLE
         self.max_steps = MAX_STEPS
         self.port = PORT
+        self.start_timeout = START_TIMEOUT_SECONDS
+        self._lock = threading.Lock()
+        self._give_up = False
+        self._main: Task[None] | None = None
         self._thread: threading.Thread | None = None
         self._address: str | None = None
         self._stop: Event | None = None
@@ -128,6 +136,8 @@ class CPUPlugin(Plugin):
         if self._address is None:
             self._open()
         if self._address is None:
+            if isinstance(self._error, TimeoutError):
+                return f"error: {self._error}"
             return f"error: could not open the Cockpit: {self._error}"
         return f"The Cockpit is open at {self._address}"
 
@@ -135,20 +145,37 @@ class CPUPlugin(Plugin):
         """Start the Cockpit's thread and wait until it is listening (or has failed)."""
         ready = threading.Event()
         self._error = None
+        self._give_up = False
         thread = threading.Thread(
             target=self._serve, args=(ready,), name="pycpu-cockpit", daemon=True
         )
         thread.start()
-        ready.wait()
+        if not ready.wait(self.start_timeout):
+            self._abandon(thread)
+            return
         if self._address is None:
             thread.join(JOIN_SECONDS)
             return
         self._thread = thread
 
+    def _abandon(self, thread: threading.Thread) -> None:
+        """Stop a Cockpit start that is taking too long and wait for its thread to end."""
+        with self._lock:
+            self._give_up = True
+            main, loop = self._main, self._loop
+            if main is not None and loop is not None:
+                loop.call_soon_threadsafe(main.cancel)
+        thread.join(JOIN_SECONDS)
+        self._error = TimeoutError("the Cockpit did not start in time")
+        self._main = None
+        self._loop = None
+
     def _serve(self, ready: threading.Event) -> None:
         """Run the Cockpit on this thread's own PyNet loop until asked to stop."""
         try:
             run(self._serve_cockpit(ready))
+        except Cancelled:
+            pass  # we gave up waiting; _open reports it
         except Exception as exc:  # noqa: BLE001 -- reported by the cockpit command
             self._error = exc
         finally:
@@ -156,10 +183,14 @@ class CPUPlugin(Plugin):
 
     async def _serve_cockpit(self, ready: threading.Event) -> None:
         """Open the Cockpit, note its address, and close it once ``_stop`` is set."""
+        with self._lock:
+            if self._give_up:
+                return
+            self._main = current_task()
+            self._loop = get_running_loop()
         server = await open_cockpit(self.port, self.address_bits, self.start_example)
         stop = Event()
         self._stop = stop
-        self._loop = get_running_loop()
         self._address = f"http://{HOST}:{server.port}"
         ready.set()
         try:
