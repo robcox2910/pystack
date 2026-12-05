@@ -2,8 +2,8 @@
 
 The full stack, from scratch.
 
-PyStack connects **EIGHTEEN** educational projects into one integrated
-platform. Think of it like a school:
+PyStack joins every project in the "from scratch in Python" series into
+one integrated platform. Think of it like a school:
 
 | Project | Role | School Analogy |
 |---------|------|----------------|
@@ -23,6 +23,7 @@ platform. Think of it like a school:
 | **PyVecDB** | Vector database | The "find similar" recommendation board |
 | **PyColDB** | Column-family store | The flexible report cards |
 | **PyLLM** | Language model | The imagination — the brain that dreams up new text |
+| **PyScheduler** | Job scheduler | The timetable — runs jobs at the right time |
 | **PyCPU** | A computer built from NAND gates | The clockwork robot in the science lab — every cog on show |
 | **PyStack** | Integration layer | The hallways connecting everything |
 
@@ -33,8 +34,9 @@ and send messages -- all in one program.
 
 ## What Can You Do?
 
-PyStack adds **15 Pebble modules** so your programs can use every
-project. Just `import` the one you need.
+PyStack gives Pebble a module for each project a program can use. Just
+`import` the one you need. The `db` module comes from PyStack's database
+adapter; the others come from plugins.
 
 ### Database -- `import "db"`
 
@@ -242,18 +244,17 @@ print(name)
 always parse. `llm_write_pebble` calls in PyLLM's grammar **referee**, which
 vetoes every illegal character, so what comes back is always real, parseable
 Pebble. A plain-English request is pinned to the top as a comment and the model
-writes code underneath:
+writes code underneath. The model picks at random, so every run is different.
+One run of `print(llm_write_pebble("add two numbers"))` printed:
 
 ```
 # add two numbers
-print(self)
-yse = 36
-print(c)
-a = 43
-let total = 83 % (total - 73)
-let a = value * (25 + 14)
-print(step())
+
+let total = 95 * (a - n)
 ```
+
+It parses, though it doesn't add two numbers: the referee checks the grammar,
+not the meaning.
 
 ### Computer from NAND gates -- `import "cpu"`
 
@@ -307,10 +308,10 @@ PyStack stops.
 
 | Command | What It Does |
 |---------|-------------|
-| `pystack pebble <file.pbl>` | Run a Pebble program with all 15 modules available |
+| `pystack pebble <file.pbl>` | Run a Pebble program with every PyStack module available |
 | `pystack sql` | Interactive SQL REPL |
 | `pystack os` | PyOS shell with Pebble, SQL, and plugin commands |
-| `pystack web` | Browser-based UI at http://localhost:8080 |
+| `pystack web` | Browser-based UI at http://localhost:8080 (needs `pip install 'fromscratch-pystack[web]'`) |
 | `pystack --help` | Show available commands |
 | `pystack <file.pbl>` | Shortcut for `pystack pebble <file.pbl>` |
 
@@ -324,6 +325,7 @@ When you run `pystack os`, these commands are available at the
 | `pebble run <file.pbl>` | Run a Pebble program | PyOS + Pebble |
 | `pebble eval '<code>'` | Evaluate Pebble code inline | PyOS + Pebble |
 | `sql <statement>` | Run a SQL statement | PyOS + PyDB |
+| `save` | Save everything to `pystack_data/` straight away | PyStack |
 | `hash <text>` | Print the SHA-256 hash | PyCrypt |
 | `curl <url>` | Fetch a URL | PyWeb + PyNet |
 | `webdemo` | Start a real PyWeb async server on localhost: public page, a doorman who says 401 until you log in, a session cookie wristband, then three live events | PyWeb |
@@ -356,20 +358,20 @@ When you run `pystack os`, these commands are available at the
 ## Quick Start
 
 ```bash
-# Install dependencies (released versions of all 18 sibling projects)
+# Install dependencies (released versions of every sibling project)
 uv sync --all-extras
 
 # Run an example program
-pystack pebble examples/hello.pbl
+uv run pystack pebble examples/hello.pbl
 
 # Try the interactive SQL REPL
-pystack sql
+uv run pystack sql
 
 # Launch the OS shell
-pystack os
+uv run pystack os
 
 # Open the browser UI
-pystack web
+uv run pystack web
 
 # Run tests
 uv run pytest
@@ -427,8 +429,9 @@ the same order. Pub/sub subscriptions are different. They are like live
 radio: a message published while nobody is listening is gone, and
 subscriptions don't outlive the run.
 
-Because data is kept, running the same example twice adds the same data
-twice. To start fresh, delete the `pystack_data/` folder (or just one
+Because data is kept, running the same example twice can add the same
+data twice (and the `db` example stops the second time, because its table
+already exists). To start fresh, delete the `pystack_data/` folder (or just one
 plugin's folder, like `pystack_data/kv/`). Saved search engines keep their
 ids; `search_list()` lists them, so a later program can find them. Files in
 `pystack_data/search/` that aren't named like a saved engine (`engine_7.json`)
@@ -436,8 +439,8 @@ are left alone, with a warning in the log naming each one.
 
 ## Plugin System
 
-PyStack uses a plugin system to integrate projects. Active plugins
-include:
+PyStack uses a plugin system to integrate projects. The built-in
+plugins are:
 
 | Plugin | Pebble Module | Shell Commands |
 |--------|--------------|----------------|
@@ -449,6 +452,12 @@ include:
 | MQPlugin | `mq` | `mq-put`, `mq-get`, `mqnet` |
 | PyDBPlugin | (none) | `dbcrash` |
 | PySchedulerPlugin | (none) | `sched`, `schedagents`, `schedalerts`, `schedweb` |
+| KVPlugin | `kv` | `kv-set`, `kv-get`, `kv-delete`, `kv-keys` |
+| DocDBPlugin | `docdb` | `doc-insert`, `doc-find`, `doc-count` |
+| GraphDBPlugin | `graphdb` | `graph` |
+| TSDBPlugin | `tsdb` | `ts-add`, `ts-query`, `ts-avg` |
+| VecDBPlugin | `vecdb` | `vec` |
+| ColDBPlugin | `coldb` | `col` |
 | LLMPlugin | `llm` | `dream` |
 | CPUPlugin | `cpu` | `cockpit` |
 
@@ -470,8 +479,9 @@ Each plugin can:
 A plugin keeps its data on itself (`self`), never in module-level
 variables, and saves into its own folder, `pystack_data/<module>/`.
 
-Plugins are discovered automatically via Python entry points, or
-registered manually in the `PyStackEnvironment`.
+The built-in plugins are registered in `PyStackEnvironment`. When
+`pystack os` starts, it also discovers plugins from other installed
+packages through Python entry points (the `pystack.plugins` group).
 
 <!-- series:start -->
 ## Related Projects
