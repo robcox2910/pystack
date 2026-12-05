@@ -1,5 +1,5 @@
-// Hello from PyStack!
-// This program creates a database table and queries it.
+# Hello from PyStack!
+# This program creates a database table and queries it.
 
 import "db"
 
