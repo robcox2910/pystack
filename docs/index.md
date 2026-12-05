@@ -1,12 +1,80 @@
 ---
 title: "Build your own full software stack in Python"
+description: "Join every project in the From scratch in Python series into one working platform, so a single Pebble program can use a database, a message queue, a language model and more."
 ---
 
-# PyStack: Build your own full software stack in Python
+# PyStack: Build Your Own Full Software Stack in Python
 
-## The Full Stack, From Scratch
+A school is more than its rooms: the hallways join the library, the
+filing cabinets and the front office, so you can walk from one to the
+next. PyStack is the hallways for the whole series. It joins every other
+project into one platform, so a single Pebble program can use a database,
+a message queue, a language model and more.
 
-### What's a "Full Stack"?
+## What You'll Learn
+
+- How separate programs can be joined up so they work as one system.
+- How a small programming language (Pebble) can be given new powers by
+  handing it extra functions, called modules.
+- How plugins let you add a new part to a system without changing the
+  parts that are already there.
+- How a plugin can keep its own data in its own folder, so it is still
+  there next time.
+
+## Where to Start
+
+1. Build your own tiny version in the
+   [step-by-step tutorial](tutorial.md): a key-value store, a message
+   queue and a Git plugin, each saving its data in its own folder.
+2. Then try the real thing with [Four Ways to Use PyStack](#four-ways-to-use-pystack)
+   below.
+3. Then read the rest of this page in order, and finish with
+   [Property Testing](property-testing.md), which checks that saving and
+   loading never loses anything.
+
+## Install
+
+You need Python 3.14 or newer.
+
+```bash
+pip install fromscratch-pystack
+```
+
+It pulls in every other project in the series too. Check it works:
+
+```bash
+pystack --help
+```
+
+The web UI needs the `web` extra (it uses the Flask library):
+
+```bash
+pip install "fromscratch-pystack[web]"
+```
+
+### Working From a Clone
+
+To read the code or run the tests, clone it from
+[GitHub](https://github.com/robcox2910/pystack). This uses
+[uv](https://docs.astral.sh/uv/getting-started/installation/), a tool that
+installs Python packages and runs project commands.
+
+```bash
+# Clone the repository
+git clone https://github.com/robcox2910/pystack.git
+cd pystack
+
+# Install all dependencies (every project in the series, wired together)
+uv sync --all-extras
+
+# Run an example
+uv run pystack pebble examples/hello.pbl
+
+# Run the tests
+uv run pytest
+```
+
+## What's a "Full Stack"?
 
 A **full stack** is all the layers of software that make a computer
 useful. Think of it like a school. A school isn't just one thing -- it's
@@ -42,18 +110,6 @@ Each project is built from scratch in this series. PyStack is the
 hallways -- it lets a single Pebble program use any of these systems
 together.
 
-### What You'll Learn
-
-- How separate programs can be joined up so they work as one system.
-- How a small programming language (Pebble) can be given new powers by
-  handing it extra functions, called **modules**.
-- How **plugins** let you add a new part to a system without changing the
-  parts that are already there.
-
-New here? Start with the [step-by-step tutorial](tutorial.md), where you
-build a tiny plugin-powered stack yourself. Then come back and try the real
-one.
-
 ## Pebble Modules
 
 When PyStack runs a Pebble program, it hands Pebble a set of extra
@@ -86,7 +142,7 @@ PyScheduler adds shell commands.)
 
 ## Four Ways to Use PyStack
 
-### 1. Run a Pebble program with all modules available
+### 1. Run a Pebble Program With Every Module Available
 
 Write a program that creates a table, adds data, and queries it:
 
@@ -137,7 +193,7 @@ Counting down
 Error: Division by zero at line 3, column 10
 ```
 
-### 2. Use the integrated OS shell
+### 2. Use the Integrated OS Shell
 
 A **shell** is a program where you type commands and it answers. The
 PyStack OS shell has `pebble`, `sql`, and all plugin commands built in:
@@ -175,7 +231,7 @@ broker: closed
 
 Type `exit` to leave the shell.
 
-### 3. Open the web UI
+### 3. Open the Web UI
 
 A browser-based interface with three panels, one per tab. It needs the `web` extra
 (it uses the Flask library), so install that first:
@@ -191,7 +247,10 @@ Then open <http://localhost:8080> in your browser.
 - **Pebble Editor** -- write and run code
 - **SQL Console** -- query the database
 
-### 4. Interactive SQL REPL
+### 4. Use the Interactive SQL REPL
+
+A REPL (read, evaluate, print, loop) reads a line you type, runs it,
+prints the answer and waits for the next line.
 
 ```
 $ pystack sql
@@ -372,37 +431,13 @@ adds its own parts). A plugin can:
 Every time PyStack starts (`pystack pebble`, `pystack os` or
 `pystack web`), it also looks for plugins from other installed packages,
 through Python entry points (the `pystack.plugins` group), so other
-packages can extend PyStack without changing its code.
+packages can extend PyStack without changing its code. An entry point is
+a label a package adds to its install details, saying "here is a plugin
+for PyStack, and this is where to find it".
 
 Want to build one yourself first? The
 [step-by-step tutorial](tutorial.md) has you write a tiny plugin-powered
 stack, with a key-value store, a message queue and a Git plugin that each
 keep their own data in their own folder, in about 100 lines of plain Python.
 
-## Install
-
-```bash
-pip install fromscratch-pystack
-```
-
-It needs Python 3.14 or newer, and it pulls in every other project in the
-series too. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pystack).
-
-## Develop from source
-
-This uses [uv](https://docs.astral.sh/uv/getting-started/installation/), a tool that installs Python packages and runs project commands.
-
-```bash
-# Clone the repository
-git clone https://github.com/robcox2910/pystack.git
-cd pystack
-
-# Install all dependencies (every project in the series, wired together)
-uv sync --all-extras
-
-# Run an example
-uv run pystack pebble examples/hello.pbl
-
-# Run the tests
-uv run pytest
-```
+This project is part of the [From scratch in Python](https://robcox2910.github.io/) series.

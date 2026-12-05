@@ -1,3 +1,8 @@
+---
+title: "Property testing PyStack: lock up, open up, nothing moved"
+description: "How PyStack checks that saving and loading never loses anything, using Hypothesis to try lots of odd keys and values and random stories with restarts in the middle."
+---
+
 # Property Testing (Lock Up, Open Up, Nothing Moved)
 
 ## The School Caretaker
@@ -236,10 +241,13 @@ first line, as if you'd decided "why write a file for an empty store?":
         if self._store is None or not self._store.keys():  # was: if self._store is None:
 ```
 
-Now an empty store is never saved. Run the property tests:
+Now an empty store is never saved. This bug needs a long, lucky story, and
+the normal run's 100 fixed stories happen to miss it, so run the model check
+the long way (see [Run It Yourself](#run-it-yourself)). In our runs it found
+the bug in between half a minute and two minutes:
 
 ```bash
-uv run pytest tests/test_properties.py tests/test_model.py --no-cov
+uv run pytest tests/test_model.py --no-cov --hypothesis-profile=thorough
 ```
 
 Hypothesis reports this (trimmed to the interesting part):
@@ -392,3 +400,8 @@ that fills the first one's `kv` store? What's the `assert` you make on the
 second one? Run it and watch it pass. Then break it on purpose -- make
 `KVPlugin` keep its store in a module-level variable, shared by every
 plugin -- and watch the caretaker find it.
+
+## What's Next
+
+Go back to the [home page](index.md) to explore the rest of PyStack, or
+build your own tiny stack in the [step-by-step tutorial](tutorial.md).

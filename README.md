@@ -1,6 +1,8 @@
 # PyStack
 
-The full stack, from scratch.
+Build one platform that joins every project in the series together, so a single Pebble program can use a database, a message queue, a language model and more.
+
+Part of the [From scratch in Python](https://robcox2910.github.io/) series.
 
 PyStack joins every project in the "from scratch in Python" series into
 one integrated platform. Think of it like a school:
@@ -16,7 +18,7 @@ one integrated platform. Think of it like a school:
 | **PyGit** | Version control | The yearbook archive |
 | **PySearch** | Full-text search engine | The library index |
 | **PyMQ** | Message queue | The intercom |
-| **PyKV** | Key-value store | The cubby holes — one labeled box per thing |
+| **PyKV** | Key-value store | The cubby holes — one labelled box per thing |
 | **PyDocDB** | Document database | The index-card box — every card has its own fields |
 | **PyGraphDB** | Graph database | The friendship map — who knows whom |
 | **PyTSDB** | Time-series database | The attendance logbook — readings over time |
@@ -382,7 +384,7 @@ uv run pystack web
 uv run pytest
 ```
 
-## Developing alongside a sibling
+## Developing Alongside a Sibling
 
 Every sibling project comes from its PyPI release (`fromscratch-*` in
 `pyproject.toml`), and `uv.lock` records the exact version. A change merged
