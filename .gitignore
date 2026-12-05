@@ -14,3 +14,4 @@ src/pystack/_version.py
 site/
 .superpowers/
 .hypothesis/
+pystack_data/
