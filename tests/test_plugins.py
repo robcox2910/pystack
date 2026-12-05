@@ -43,7 +43,7 @@ class _ExamplePlugin(Plugin):
 
 
 class _MinimalPlugin(Plugin):
-    """A plugin that overrides nothing -- tests default behavior."""
+    """A plugin that overrides nothing -- tests default behaviour."""
 
 
 class TestPluginBase:
