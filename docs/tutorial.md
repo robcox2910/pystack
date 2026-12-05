@@ -32,7 +32,7 @@ you can see the plugin system on its own.
 
 Make a new file called `tiny_stack.py` and build it up as you go.
 
-## Step 1: A safety net for errors
+## Step 1: A Safety Net for Errors
 
 A plugin's functions get called by somebody else's program, and that
 program might ask for something silly, like a queue nobody has made. If
@@ -86,7 +86,7 @@ error: division by zero
 Dividing by zero raised a `ZeroDivisionError` inside the function, and
 the safety net turned it into a string.
 
-## Step 2: The plugin base class
+## Step 2: The Plugin Base Class
 
 Every plugin shares the same base class, `Plugin`. Each one has a
 `module_name`, which is the name a program imports, and a `functions`
@@ -177,7 +177,7 @@ loaded: {'lesson': 'plugins'}
 The unused plugin left no trace, and the new plugin picked up the lesson
 that the other one saved.
 
-## Step 3: Three plugins
+## Step 3: Three Plugins
 
 Each plugin is a small class that sets its
 `module_name`, marks its functions with `@pebble_method` and lists them in
@@ -296,7 +296,7 @@ one coffee | empty | error: queue 'biscuits' not found
 `95d09f2b10159347eece71399a7e2e907ea3df4f` is the hash Git itself gives a
 file containing `hello world` with no newline at the end.
 
-## Step 4: The hallways
+## Step 4: The Hallways
 
 The `Stack` class joins everything up. When it starts, it asks each
 plugin for its functions, files them under the plugin's module name, and
@@ -389,7 +389,7 @@ The first `kv_set` failed because nothing had been imported yet. Once the
 program imported `kv`, the same line worked. Each mistake came back as an
 `error:` message, and the program kept going to the end.
 
-## Step 5: Save on the way out
+## Step 5: Save on the Way Out
 
 The last piece is `shutdown`. It asks every plugin to save its data into
 its own folder. PyStack saves everything when it stops too: when you quit
@@ -437,7 +437,7 @@ The colour survived because the key-value plugin saved it and the new
 plugin loaded it. There's only one file because the queue and Git plugins
 were never used, so they had nothing to write.
 
-## The whole program
+## The Whole Program
 
 Here's everything together, with a demo at the bottom. Save it as
 `tiny_stack.py` and run `python tiny_stack.py`:
@@ -685,7 +685,7 @@ Run the program again and you'll get exactly the same output. Saving the
 same keys a second time just writes them over the top, and the queue ends
 each run empty.
 
-## Make it better
+## Make It Better
 
 Your stack works, but the real one does a lot more. Here are some things
 to try, with the pages that show how PyStack does them:

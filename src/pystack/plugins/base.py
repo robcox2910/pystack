@@ -168,7 +168,7 @@ class Plugin:
         return self.info().name.lower()
 
     def on_boot(self) -> None:
-        """Run custom initialization after the plugin is registered.
+        """Run custom initialisation after the plugin is registered.
 
         Override this for setup that needs the full environment running.
         """
