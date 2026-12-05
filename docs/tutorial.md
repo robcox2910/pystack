@@ -713,3 +713,11 @@ to try, with the pages that show how PyStack does them:
 
 Or install PyStack and compare it with yours:
 `pip install fromscratch-pystack`.
+
+<!-- series:next-tutorial:start -->
+## What's Next
+
+Want to go deeper? The [PyStack docs](index.md) explain every idea from this tutorial in more detail and show what the full project can do.
+
+You've reached the end of the series: PyStack is the last tutorial. Well done for getting this far! Pick any tutorial you haven't tried yet from the [Build It Yourself](https://robcox2910.github.io/tutorials/) page, or visit the [series home](https://robcox2910.github.io/) to explore the full projects.
+<!-- series:next-tutorial:end -->
