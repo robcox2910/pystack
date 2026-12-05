@@ -265,6 +265,11 @@ Plugins can also be discovered automatically via Python entry points
 (the `pystack.plugins` group), so other packages can extend PyStack
 without modifying its code.
 
+Want to build one yourself first? The
+[step-by-step tutorial](tutorial.md) has you write a tiny plugin-powered
+stack, with a key-value store, a message queue and a Git plugin that each
+keep their own data in their own folder, in about 100 lines of plain Python.
+
 ## Install
 
 ```bash
