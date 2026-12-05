@@ -10,7 +10,9 @@ Usage from the PyOS shell::
     pebble eval 'print(1 + 2)'
 """
 
+import io
 from collections.abc import Callable
+from typing import Protocol, TextIO
 
 from py_os.kernel import Kernel
 from py_os.shell import Shell
@@ -20,41 +22,48 @@ MIN_QUOTED_LENGTH = 2
 PEBBLE_USAGE = "Usage: pebble run <file.pbl> | pebble eval '<code>'"
 
 
-def _run_file(
-    kernel: Kernel,
-    run_source: Callable[[str], str],
-    file_path: str,
-) -> str:
+class PebbleRunner(Protocol):
+    """Anything that runs Pebble source, like ``PyStackEnvironment.run_pebble_source``."""
+
+    def __call__(self, source: str, *, output: TextIO | None = None) -> str:
+        """Run *source*, also writing printed text to *output*, and return it."""
+        ...
+
+
+def _run_and_report(run_source: PebbleRunner, source: str) -> str:
+    """Run Pebble source and return its output, or its output then the error.
+
+    If the program crashes halfway, the text it printed first is kept, so
+    you can see how far it got before the error message.
+    """
+    printed = io.StringIO()
+    try:
+        return run_source(source, output=printed).rstrip("\n")
+    except Exception as exc:  # noqa: BLE001
+        return f"{printed.getvalue()}Error: {exc}"
+
+
+def _run_file(kernel: Kernel, run_source: PebbleRunner, file_path: str) -> str:
     """Run a .pbl file from the PyOS filesystem."""
     try:
         data: bytes = kernel.syscall(SyscallNumber.SYS_READ_FILE, path=file_path)
     except SyscallError as exc:
         return f"Error: {exc}"
-    try:
-        return run_source(data.decode("utf-8")).rstrip("\n")
-    except Exception as exc:  # noqa: BLE001
-        return f"Error: {exc}"
-
-
-def _eval_code(run_source: Callable[[str], str], source: str) -> str:
-    """Evaluate a Pebble expression."""
-    try:
-        return run_source(source).rstrip("\n")
-    except Exception as exc:  # noqa: BLE001
-        return f"Error: {exc}"
+    return _run_and_report(run_source, data.decode("utf-8"))
 
 
 def register_pebble_command(
     shell: Shell,
     kernel: Kernel,
-    run_source: Callable[[str], str],
+    run_source: PebbleRunner,
 ) -> None:
     """Register the ``pebble`` command in a PyOS shell.
 
     Args:
         shell: The PyOS shell to extend.
         kernel: The running kernel (for filesystem access).
-        run_source: A callable that compiles and runs Pebble source code.
+        run_source: A callable that compiles and runs Pebble source code
+            and accepts an ``output`` stream (see ``PebbleRunner``).
 
     """
 
@@ -69,7 +78,7 @@ def register_pebble_command(
             # Remove matching outer quotes if present.
             if len(source) >= MIN_QUOTED_LENGTH and source[0] == source[-1] and source[0] in "'\"":
                 source = source[1:-1]
-            return _eval_code(run_source, source)
+            return _run_and_report(run_source, source)
         return PEBBLE_USAGE
 
     shell._commands["pebble"] = handler  # noqa: SLF001

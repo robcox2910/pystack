@@ -121,6 +121,22 @@ there next time. Run the program a second time and it stops with
 `Error: CREATE TABLE failed: Table 'friends' already exists`. Delete the
 `pystack_data/` folder to start fresh.
 
+If a program goes wrong partway through, you still see what it printed
+before the problem, then an `Error:` line. Save this as `countdown.pbl`:
+
+```
+print("Counting down")
+let steps = 0
+print(10 // steps)
+```
+
+`pystack pebble countdown.pbl` prints:
+
+```
+Counting down
+Error: Division by zero at line 3, column 10
+```
+
 ### 2. Use the integrated OS shell
 
 A **shell** is a program where you type commands and it answers. The
@@ -165,7 +181,7 @@ A browser-based interface with three panels, one per tab. It needs the `web` ext
 (it uses the Flask library), so install that first:
 
 ```bash
-pip install 'fromscratch-pystack[web]'
+pip install "fromscratch-pystack[web]"
 pystack web
 ```
 
@@ -353,9 +369,10 @@ adds its own parts). A plugin can:
    inside `pystack_data/`
 5. **Clean up** -- `on_shutdown()` when PyStack stops
 
-When `pystack os` starts, it also looks for plugins from other installed
-packages, through Python entry points (the `pystack.plugins` group), so
-other packages can extend PyStack without changing its code.
+Every time PyStack starts (`pystack pebble`, `pystack os` or
+`pystack web`), it also looks for plugins from other installed packages,
+through Python entry points (the `pystack.plugins` group), so other
+packages can extend PyStack without changing its code.
 
 Want to build one yourself first? The
 [step-by-step tutorial](tutorial.md) has you write a tiny plugin-powered

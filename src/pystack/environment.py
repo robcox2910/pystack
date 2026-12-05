@@ -7,6 +7,7 @@ the Pebble adapter, and provides a ready-to-use integrated runtime.
 import contextlib
 import sys
 from pathlib import Path
+from typing import TextIO
 
 from pebble import run_source
 from py_os.kernel import Kernel
@@ -90,6 +91,10 @@ class PyStackEnvironment:
         # shared module shelf while one of *our* programs runs.
         self._db_module = make_db_module(self._database)
         self._register_all_plugins()
+        # Find third-party plugins installed via entry points, in every
+        # mode, so ``pystack pebble``, ``pystack os`` and ``pystack web``
+        # all see the same plugins.
+        self._plugin_registry.discover()
 
         if os_mode:
             self._boot_os()
@@ -137,10 +142,6 @@ class PyStackEnvironment:
         register_pebble_command(shell, kernel, self.run_pebble_source)
         register_sql_command(shell, self.run_sql)
         register_save_command(shell, self.save)
-
-        # Discover any third-party plugins installed via entry points so
-        # they are activated alongside the built-ins.
-        self._plugin_registry.discover()
 
         self._kernel = kernel
         self._shell = shell
@@ -228,24 +229,29 @@ class PyStackEnvironment:
         failures.extend(self._plugin_registry.save_all(self._db_path))
         return failures
 
-    def run_pebble_source(self, source: str) -> str:
+    def run_pebble_source(self, source: str, *, output: TextIO | None = None) -> str:
         """Compile and run a Pebble source string with database access.
 
         Args:
             source: The Pebble source code.
+            output: Also write printed text here as it happens. If the
+                program crashes, whatever it printed first is already
+                here, so pass one when you want to show it with the error.
 
         Returns:
             The captured stdout output from the program.
 
         """
         modules = {"db": self._db_module, **self._plugin_registry.pebble_modules()}
-        return run_source(source, modules=modules, base_dir=Path.cwd())
+        return run_source(source, modules=modules, base_dir=Path.cwd(), output=output)
 
-    def run_pebble_file(self, file_path: str | Path) -> str:
+    def run_pebble_file(self, file_path: str | Path, *, output: TextIO | None = None) -> str:
         """Compile and run a Pebble file with database access.
 
         Args:
             file_path: Path to the .pbl file.
+            output: Also write printed text here as it happens (see
+                ``run_pebble_source``).
 
         Returns:
             The captured stdout output.
@@ -256,7 +262,7 @@ class PyStackEnvironment:
         """
         path = Path(file_path)
         source = path.read_text(encoding="utf-8")
-        return self.run_pebble_source(source)
+        return self.run_pebble_source(source, output=output)
 
     def run_sql(self, sql: str) -> str:
         """Execute a SQL statement and return formatted results.

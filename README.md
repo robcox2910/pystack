@@ -311,9 +311,14 @@ PyStack stops.
 | `pystack pebble <file.pbl>` | Run a Pebble program with every PyStack module available |
 | `pystack sql` | Interactive SQL REPL |
 | `pystack os` | PyOS shell with Pebble, SQL, and plugin commands |
-| `pystack web` | Browser-based UI at http://localhost:8080 (needs `pip install 'fromscratch-pystack[web]'`) |
+| `pystack web` | Browser-based UI at http://localhost:8080 (needs `pip install "fromscratch-pystack[web]"`) |
 | `pystack --help` | Show available commands |
 | `pystack <file.pbl>` | Shortcut for `pystack pebble <file.pbl>` |
+
+If a Pebble program goes wrong partway through, you still see everything it
+printed before the problem, then an `Error:` line saying what went wrong. The
+same goes for `pebble run` and `pebble eval` in `pystack os` and the Pebble
+panel in `pystack web`.
 
 ## Shell Commands
 
@@ -479,9 +484,10 @@ Each plugin can:
 A plugin keeps its data on itself (`self`), never in module-level
 variables, and saves into its own folder, `pystack_data/<module>/`.
 
-The built-in plugins are registered in `PyStackEnvironment`. When
-`pystack os` starts, it also discovers plugins from other installed
-packages through Python entry points (the `pystack.plugins` group).
+The built-in plugins are registered in `PyStackEnvironment`. Every time
+PyStack starts (`pystack pebble`, `pystack os` or `pystack web`), it also
+discovers plugins from other installed packages through Python entry points
+(the `pystack.plugins` group).
 
 <!-- series:start -->
 ## Related Projects
