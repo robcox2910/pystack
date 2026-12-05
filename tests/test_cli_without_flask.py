@@ -1,7 +1,7 @@
 """The ``pystack`` command must work even when the optional web extra isn't installed.
 
 Flask is only needed for ``pystack web``. Someone who installs plain
-``pystack`` should still be able to run every other command.
+``fromscratch-pystack`` should still be able to run every other command.
 """
 
 import subprocess
@@ -42,5 +42,5 @@ def test_web_command_explains_how_to_install_flask() -> None:
     """``pystack web`` without Flask says which extra to install instead of a traceback."""
     result = _run(_BLOCK_FLASK_AND_RUN_WEB)
     assert result.returncode == 1
-    assert "pip install 'pystack[web]'" in result.stderr
+    assert 'pip install "fromscratch-pystack[web]"' in result.stderr
     assert "Traceback" not in result.stderr

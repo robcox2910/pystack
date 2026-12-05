@@ -9,6 +9,7 @@ All three share the same integrated environment.
 """
 
 import atexit
+import io
 from pathlib import Path
 
 from flask import Flask, Response, jsonify, render_template, request
@@ -95,10 +96,12 @@ def create_app(data_dir: str | Path = "pystack_data") -> Flask:
             return jsonify({"error": "Missing 'source' field"}), _HTTP_BAD_REQUEST
 
         source: str = data["source"]
+        printed = io.StringIO()
         try:
-            output = env.run_pebble_source(source)
+            output = env.run_pebble_source(source, output=printed)
         except Exception as exc:  # noqa: BLE001
-            return jsonify({"output": f"Error: {exc}", "error": True})
+            # Keep whatever the program printed before it went wrong.
+            return jsonify({"output": f"{printed.getvalue()}Error: {exc}", "error": True})
         return jsonify({"output": output, "error": False})
 
     @app.route("/api/sql", methods=["POST"])

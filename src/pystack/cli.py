@@ -22,7 +22,9 @@ def _run_web() -> None:
     try:
         from pystack.web.app import main as web_main  # noqa: PLC0415 -- optional extra
     except ImportError:
-        sys.stderr.write("pystack web needs Flask. Install it with: pip install 'pystack[web]'\n")
+        sys.stderr.write(
+            'pystack web needs Flask. Install it with: pip install "fromscratch-pystack[web]"\n'
+        )
         sys.exit(1)
     web_main()
 
@@ -82,10 +84,11 @@ def _run_pebble(args: list[str]) -> None:
 
     env = PyStackEnvironment()
     try:
-        output = env.run_pebble_file(file_path)
-        if output:
-            sys.stdout.write(output)
+        # Print as the program runs, so anything printed before an error
+        # still shows up, followed by the error.
+        env.run_pebble_file(file_path, output=sys.stdout)
     except Exception as exc:  # noqa: BLE001
+        sys.stdout.flush()
         sys.stderr.write(f"Error: {exc}\n")
         sys.exit(1)
     finally:
